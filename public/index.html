@@ -419,7 +419,7 @@
         <img
           alt="Adiestrador canino profesional en Mallorca"
           class="rounded-xl w-full h-[400px] object-cover shadow-[0_4px_16px_rgba(1,45,29,0.08)] border border-[#E9E5D9]"
-          src="https://placehold.co/600x400/e4e2e1/717973?text=Foto+de+Carlos"
+          src="https://images.unsplash.com/photo-1601758125946-6ec2ef64daf8?w=600&h=400&fit=crop&q=80"
         />
       </div>
     </div>
@@ -489,7 +489,8 @@
       <p class="anim anim-fade-up delay-1 font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">207 reseñas reales en Google Maps · 4,9 ★ de media</p>
     </div>
 
-    <div id="reviewCarousel" class="flex gap-5 pb-4 px-margin-mobile md:px-margin-desktop" style="overflow-x:scroll; scrollbar-width:none; -ms-overflow-style:none;">
+    <div class="overflow-hidden py-2">
+    <div id="reviewCarousel" class="flex gap-5 pb-4" style="width:max-content;">
 
       <!-- Reseña 1 — Verónica Vera Barea -->
       <div class="flex-shrink-0 w-[320px] md:w-[360px] bg-surface rounded-xl p-6 border border-[#E9E5D9] tonal-shadow flex flex-col gap-4">
@@ -582,6 +583,7 @@
       </div>
 
     </div>
+    </div>
 
     <div class="text-center mt-8 px-margin-mobile md:px-margin-desktop">
       <a href="https://maps.app.goo.gl/E5s7asN5MjtRF8oGA" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-secondary font-label-md font-bold hover:text-secondary-fixed-dim transition-colors">
@@ -669,14 +671,6 @@
           <div class="flex items-center gap-3">
             <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">star</span>
             <span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-primary">4,9 ★</strong> · 207 reseñas verificadas en Google</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">schedule</span>
-            <span class="font-body-md text-body-md text-on-surface-variant">Abierto · Cierra a las 20:00</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">phone</span>
-            <a href="tel:628168307" class="font-body-md text-body-md text-secondary font-semibold hover:text-secondary-fixed-dim transition-colors">628 16 83 07</a>
           </div>
         </div>
       </div>
@@ -816,7 +810,7 @@
 </a>
 
 <script>
-  // ── Carousel: scroll continuo con requestAnimationFrame ──
+  // ── Carousel: scroll continuo con CSS animation (funciona en móvil) ──
   (function() {
     const carousel = document.getElementById('reviewCarousel');
     if (!carousel) return;
@@ -826,33 +820,18 @@
       carousel.appendChild(card.cloneNode(true));
     });
 
-    const speed = 0.6;
-    let paused = false;
-    let halfWidth = 0;
-
-    function getHalfWidth() {
-      return origCards.reduce(function(sum, card) {
-        return sum + card.offsetWidth + 20;
-      }, 0);
-    }
-
-    function tick() {
-      if (!paused) {
-        carousel.scrollLeft += speed;
-        if (!halfWidth) halfWidth = getHalfWidth();
-        if (carousel.scrollLeft >= halfWidth) {
-          carousel.scrollLeft -= halfWidth;
-        }
-      }
-      requestAnimationFrame(tick);
-    }
-
-    carousel.addEventListener('mouseenter', function() { paused = true; });
-    carousel.addEventListener('mouseleave', function() { paused = false; });
-    carousel.addEventListener('touchstart', function() { paused = true; }, { passive: true });
-    carousel.addEventListener('touchend', function() { paused = false; }, { passive: true });
-
-    requestAnimationFrame(tick);
+    const style = document.createElement('style');
+    style.textContent = [
+      '@keyframes carousel-scroll {',
+      '  0%   { transform: translateX(0); }',
+      '  100% { transform: translateX(-50%); }',
+      '}',
+      '#reviewCarousel {',
+      '  animation: carousel-scroll 32s linear infinite;',
+      '}',
+      '#reviewCarousel:hover { animation-play-state: paused; }'
+    ].join('\n');
+    document.head.appendChild(style);
   })();
 
   // ── Menú móvil ──
